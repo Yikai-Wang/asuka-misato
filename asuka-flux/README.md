@@ -44,6 +44,7 @@ For the alignment module in ASUKA (FLUX.1-Fill), we use a CFG scale of 0.5. In o
 
 - The decoder doesn't handle resized masks very well, especially when the mask is scaled down from a larger size. This can lead to jagged or unrealistic edges. For better results, it's recommended to first resize the image to the target size, and then mask the unwanted region.
 - Both the alignment and decoder may not work properly if the image resolution during testing is very different from the resolution used during training.
+- For high-resolution images with tight segmentation masks (such as graphic design inputs), resizing the input to 256x256 for MAE preprocessing can leave traces of the masked object in the unmasked region and cause unwanted object insertion. Slightly dilating the mask (for example by 5 pixels) prevents this leakage.
 
 ## Usage
 

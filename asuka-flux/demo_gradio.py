@@ -347,7 +347,18 @@ def get_flux_asuka_res(tmp_img, tmp_mask, height, width, num_steps, guidance, to
     flant_fea = flant_fea.to(dtype=weight_dtype)
 
     none_clip_fea = torch.load("./ckpt/vec.pt").to(torch_device, dtype=weight_dtype)
-    none_flant_fea = torch.load("./ckpt/txt.pt").to(torch_device, dtype=weight_dtype)
+    none_flant_path = (
+        "./ckpt/txt_256.pt"
+        if os.path.exists("./ckpt/txt_256.pt")
+        else "./ckpt/txt.pt"
+    )
+    none_flant_fea = torch.load(none_flant_path).to(torch_device, dtype=weight_dtype)
+    if none_flant_fea.shape[1] != flant_fea.shape[1]:
+        raise ValueError(
+            f"Expected empty T5 embedding length {flant_fea.shape[1]} "
+            f"from './ckpt/txt_256.pt', got {none_flant_fea.shape[1]} "
+            f"from '{none_flant_path}'."
+        )
 
     condition_weight = 0.5
     clip_fea = none_clip_fea + condition_weight * (clip_fea - none_clip_fea.repeat(1, 1))
